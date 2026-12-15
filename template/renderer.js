@@ -376,10 +376,8 @@ function renderDiagram(source, dark) {
       // iframe document, padding included.
       const docH = document.documentElement.scrollHeight;
       const bodyH = document.body.scrollHeight;
-      const measured = Math.max(
-        sizes.h || 0, sizes.rectH || 0, sizes.scrollH || 0,
-        docH || 0, bodyH || 0
-      );
+      const rendered = Math.max(sizes.rectH || 0, docH || 0, bodyH || 0);
+      const measured = rendered || sizes.h || sizes.scrollH || 0;
       TRACE('finish: svg sizes', sizes,
             ' docH=' + docH + ' bodyH=' + bodyH +
             ' -> chosen height=' + measured);
