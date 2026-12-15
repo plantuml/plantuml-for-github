@@ -25,6 +25,9 @@ TRACE('output element =', output);
 // (sandbox="allow-scripts") and the parent's origin is opaque ("null")
 // from our perspective. We protect ourselves by validating the message
 // shape and only ever responding to event.source / event.origin.
+// file:// pages have the opaque origin 'null', which postMessage rejects as a target; fall back to '*' (reply still goes only to event.source).
+const replyOrigin = (o) => (o && o !== 'null') ? o : '*';
+
 window.addEventListener('message', (event) => {
   const data = event.data;
   // Trace EVERY message that lands on this iframe, even ones we ignore.
@@ -57,7 +60,7 @@ window.addEventListener('message', (event) => {
           type: 'PLANTUML_BITMAP_RESULT',
           requestId: data.requestId,
           blob
-        }, event.origin);
+        }, replyOrigin(event.origin));
       })
       .catch((err) => {
         TRACE('svgToPngBlob rejected:', err);
@@ -65,7 +68,7 @@ window.addEventListener('message', (event) => {
           type: 'PLANTUML_BITMAP_ERROR',
           requestId: data.requestId,
           error: String(err && err.message ? err.message : err)
-        }, event.origin);
+        }, replyOrigin(event.origin));
       });
     return;
   }
@@ -87,14 +90,14 @@ window.addEventListener('message', (event) => {
         type: 'PLANTUML_SVG_RESULT',
         requestId: data.requestId,
         svg: svgString
-      }, event.origin);
+      }, replyOrigin(event.origin));
     } catch (err) {
       TRACE('serializeSvg failed:', err);
       event.source.postMessage({
         type: 'PLANTUML_SVG_ERROR',
         requestId: data.requestId,
         error: String(err && err.message ? err.message : err)
-      }, event.origin);
+      }, replyOrigin(event.origin));
     }
     return;
   }
@@ -127,7 +130,7 @@ window.addEventListener('message', (event) => {
         requestId,
         svg,
         height
-      }, event.origin);
+      }, replyOrigin(event.origin));
     })
     .catch((err) => {
       TRACE('renderDiagram rejected:', err);
@@ -135,7 +138,7 @@ window.addEventListener('message', (event) => {
         type: 'PLANTUML_ERROR',
         requestId,
         error: String(err && err.message ? err.message : err)
-      }, event.origin);
+      }, replyOrigin(event.origin));
     });
 });
 TRACE('message listener attached');
